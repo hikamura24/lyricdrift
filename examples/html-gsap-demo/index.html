@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lyricdrift × motionmaxxing — 12 Transitions Showcase (by Raze24)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Permanent+Marker&family=Rock+Salt&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --ink: #faf9f5;
+      --ink-shadow: 0 2px 20px rgba(0, 0, 0, 0.32), 0 0 42px rgba(0, 0, 0, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0c10;
+      color: var(--ink);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #0c1118;
+    }
+
+    #backdrop-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #wash-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(
+        to top,
+        rgba(232, 134, 78, 0.42) 0%,
+        rgba(176, 98, 72, 0.24) 38%,
+        rgba(18, 28, 42, 0) 78%
+      );
+      will-change: transform, opacity;
+    }
+
+    .film-grain {
+      position: absolute;
+      inset: -10%;
+      pointer-events: none;
+      opacity: 0.08;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.36) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+      mix-blend-mode: overlay;
+      animation: grainShift 0.24s steps(3) infinite;
+    }
+
+    @keyframes grainShift {
+      0% { transform: translate(0, 0); }
+      33% { transform: translate(-1.5%, 1%); }
+      66% { transform: translate(1%, -1.5%); }
+      100% { transform: translate(0, 0); }
+    }
+
+    #lyric-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .lyric-cue {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      width: max-content;
+      max-width: 90vw;
+      text-align: center;
+      color: var(--ink);
+      text-shadow: var(--ink-shadow);
+      will-change: transform, opacity, filter, clip-path;
+      transform-origin: center center;
+      user-select: none;
+      opacity: 0;
+    }
+
+    body.clean-mode .lyric-cue {
+      top: 50%;
+    }
+
+    .voice-a {
+      font-family: "Rock Salt", "Permanent Marker", cursive;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.32;
+      font-size: clamp(1.65rem, 4.2vw, 3.8rem);
+    }
+
+    .voice-a .lyric-word { margin: 0 0.24em; }
+
+    .voice-a.hero {
+      font-family: "Permanent Marker", "Rock Salt", cursive;
+      font-size: clamp(3.6rem, 10vw, 8.4rem);
+      letter-spacing: 0.04em;
+    }
+
+    .voice-b {
+      font-family: "Caveat", cursive;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      line-height: 1.02;
+      font-size: clamp(2.8rem, 7.0vw, 6.2rem);
+    }
+
+    .voice-b.hero {
+      font-size: clamp(4.5rem, 11.5vw, 9.8rem);
+    }
+
+    .lyric-line { display: block; white-space: nowrap; }
+    .lyric-word { display: inline-block; margin: 0 0.14em; will-change: transform, opacity, filter; }
+    .lyric-word.em { font-size: 1.18em; }
+    .marquee-track { display: inline-flex; align-items: baseline; gap: 0.65em; white-space: nowrap; }
+
+    #controls {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: rgba(10, 14, 20, 0.76);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+      z-index: 20;
+      width: min(740px, 96vw);
+    }
+
+    #controls.hidden { display: none; }
+
+    #show-ui-btn {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 25;
+      display: none;
+      background: rgba(10, 14, 20, 0.65);
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+
+    body.clean-mode #show-ui-btn { display: block; }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    #jump-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+    }
+
+    #controls button {
+      background: rgba(255, 255, 255, 0.11);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 3px 7px;
+      cursor: pointer;
+      font-size: 10.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    #controls button:hover { background: rgba(255, 255, 255, 0.22); }
+    #controls button.active { background: rgba(255, 165, 95, 0.30); border-color: rgba(255, 185, 120, 0.65); color: #ffe4c4; }
+
+    #move-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 190, 120, 0.18);
+      color: #ffd9a8;
+      font-weight: 600;
+    }
+
+    #time-readout {
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+      min-width: 78px;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs id="svg-defs"></defs>
+  </svg>
+
+  <div id="stage">
+    <canvas id="backdrop-canvas"></canvas>
+    <div id="wash-layer"></div>
+    <div class="film-grain"></div>
+    <div id="lyric-layer"></div>
+  </div>
+
+  <div id="controls">
+    <div class="ctrl-row">
+      <button id="btn-play">Pause</button>
+      <button id="btn-restart">Restart</button>
+      <button id="btn-boil">Ink Boil: ON</button>
+      <button id="btn-hide">Hide UI</button>
+      <span id="move-badge">Ready</span>
+      <span id="time-readout">0.0s / 37.5s</span>
+    </div>
+    <div id="jump-bar"></div>
+  </div>
+  <button id="show-ui-btn">Show Controls</button>
+
+  <script>
+    // =========================================================================
+    // 1. MOTIONMAXXING 12 MEASURED EASES (Fitted to 53 Professional Films)
+    // =========================================================================
+    const clamp01 = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
+    const guard = (f) => (t) => (t <= 0 ? 0 : t >= 1 ? 1 : f(t));
+    const powerOut = (p) => (t) => 1 - Math.pow(1 - t, p);
+    const powerIn = (p) => (t) => Math.pow(t, p);
+    const expoOut = (k) => { const d = 1 - Math.exp(-k); return (t) => (1 - Math.exp(-k * t)) / d; };
+    const snapRamp = (w, tau) => { const n = w * (1 - Math.exp(-1 / tau)) + (1 - w); return (t) => (w * (1 - Math.exp(-t / tau)) + (1 - w) * t) / n; };
+    const snapOver = (A, ta, td) => { const f = (t) => (1 + A * Math.exp(-t / td)) * (1 - Math.exp(-t / ta)); const n = f(1); return (t) => f(t) / n; };
+    const spring = (c, om) => { const f = (t) => 1 - Math.exp(-c * t) * (Math.cos(om * t) + (c / om) * Math.sin(om * t)); const n = f(1); return (t) => f(t) / n; };
+    const smoothP = (p) => (t) => { const a = Math.pow(t, p), b = Math.pow(1 - t, p); return a / (a + b); };
+
+    const EASE = {
+      crashIn:    guard(snapOver(2.0, 0.19, 0.218)),
+      popOver:    guard(spring(2.67, 4.36)),
+      bounceHard: guard(spring(1.34, 5.07)),
+      snapSettle: guard(snapRamp(0.942, 0.118)),
+      softLand:   guard(expoOut(3.41)),
+      whip:       guard(powerOut(2.52)),
+      glide:      guard(powerOut(1.7)),
+      cruise:     guard((t) => t),
+      softInOut:  guard(smoothP(1.42)),
+      gentleIn:   guard(powerIn(2.07)),
+      accelExit:  guard(powerIn(2.6)),
+      crashOut:   guard(powerIn(3.97)),
+    };
+
+    // =========================================================================
+    // 2. 12-TRANSITION CHOREOGRAPHED CUE SHEET (Closer × motionmaxxing)
+    // =========================================================================
+    const TOTAL_DURATION = 37.5;
+
+    const CUES = [
+      {
+        id: "t1", short: "T1 Slam+RGB", label: "T1: Oversized Camera-Drop Slam + RGB Split (snapSettle)",
+        voice: "a", hero: true, move: "slam", exitDir: "left",
+        start: 0.3, end: 2.2, cant: -2.0,
+        lines: [{ text: "HEY", offsetX: 0 }],
+      },
+      {
+        id: "t2", short: "T2 Whip X", label: "T2: Horizontal Whip-Slide (whip -> cruise -> accelExit)",
+        voice: "a", move: "slide", enterDir: "right", exitDir: "left",
+        start: 2.04, end: 4.35, cant: -2.2,
+        lines: [
+          { text: "WE WERE DRIVING", offsetX: -14 },
+          { text: "PAST THE *COASTLINE*", offsetX: 20 },
+        ],
+      },
+      {
+        id: "t3", short: "T3 Diagonal", label: "T3: Diagonal Whip Handoff (18-32 deg + mid-frame overlap)",
+        voice: "a", move: "slide", enterDir: "bottom-right", exitDir: "top-left",
+        start: 4.18, end: 6.55, cant: -5.5,
+        lines: [
+          { text: "WINDOWS DOWN", offsetX: -18 },
+          { text: "CHASING *SUMMER* LIGHT", offsetX: 16 },
+        ],
+      },
+      {
+        id: "t4", short: "T4 Marquee", label: "T4: Vocal-Run Ribbon Marquee -> snapSettle Hard Brake",
+        voice: "a", move: "marquee",
+        start: 6.42, end: 9.55, cant: -1.5,
+        marqueePrefix: ["AND", "I", "I", "I", "I"],
+        punchline: "CAN'T STOP",
+      },
+      // 9.55 -> 10.45: Clean Breath Gap
+      {
+        id: "t5", short: "T5 Vertical", label: "T5: Vertical Conveyor Push + Voice B Script Switch",
+        voice: "b", move: "slide", enterDir: "bottom", exitDir: "up",
+        start: 10.45, end: 13.0, cant: 2.0,
+        lines: [
+          { text: "stay a little longer", offsetX: -12 },
+          { text: "while the *waves* roll in", offsetX: 16 },
+        ],
+      },
+      {
+        id: "t6", short: "T6 Blur Cascade", label: "T6: Blur-Focus Word Cascade (glide 14px -> 0, 4f/word)",
+        voice: "b", move: "blur-cascade", exitDir: "left",
+        start: 13.05, end: 16.0, cant: -1.2,
+        lines: [
+          { text: "every whisper", offsetX: -14 },
+          { text: "comes *back* in focus", offsetX: 14 },
+        ],
+      },
+      {
+        id: "t7a", short: "T7 Clip Wipe", label: "T7: Mid-Glyph Clip-Edge Mask Wipe (Erase leads Reveal)",
+        voice: "a", move: "clip-wipe-out",
+        start: 16.05, end: 18.05, cant: -2.0,
+        lines: [{ text: "FOUR YEARS NO CALL", offsetX: 0 }],
+      },
+      {
+        id: "t7b", skipJump: true, label: "T7: Mid-Glyph Clip-Edge Mask Wipe (Reveal in Place)",
+        voice: "b", move: "clip-wipe-in",
+        start: 17.78, end: 20.15, cant: 1.5,
+        lines: [
+          { text: "now you're standing", offsetX: -10 },
+          { text: "at the *hotel* bar", offsetX: 12 },
+        ],
+      },
+      {
+        id: "t8a", short: "T8 Blur Cut", label: "T8: Blur-Matched Depth Cut (18px -> 30px Defocus Snap)",
+        voice: "a", move: "blur-cut-out",
+        start: 20.2, end: 21.85, cant: -2.5,
+        lines: [{ text: "PULL ME *CLOSER*", offsetX: 0 }],
+      },
+      {
+        id: "t8b", skipJump: true, label: "T8: Blur-Matched Depth Cut (Resolved from 1.48x)",
+        voice: "a", move: "blur-cut-in", exitDir: "left",
+        start: 21.85, end: 24.05, cant: 2.0,
+        lines: [
+          { text: "IN THE BACK SEAT", offsetX: -10 },
+          { text: "OF YOUR *ROVER*", offsetX: 14 },
+        ],
+      },
+      {
+        id: "t9", short: "T9 Scale Cut", label: "T9: One-Frame Scale Edit Cut + Copy Jump (No Tween)",
+        voice: "a", move: "scale-cut",
+        start: 24.15, end: 26.65, cant: -1.5,
+        beats: [
+          { at: 0.0, scale: 0.90, rot: -3.5, lines: [{ text: "THAT I KNOW", offsetX: -10 }] },
+          { at: 0.80, scale: 1.24, rot: 2.2, lines: [{ text: "YOU *CAN'T*", offsetX: 14 }] },
+          { at: 1.55, scale: 1.04, rot: -2.0, lines: [{ text: "YOU CAN'T", offsetX: -8 }, { text: "*AFFORD*", offsetX: 10 }] },
+        ],
+      },
+      {
+        id: "t10", short: "T10 Fan+Pop", label: "T10: Word-Fan Stagger + Late popOver (1.08) + 2f Ghost",
+        voice: "b", move: "word-fan", exitDir: "up",
+        start: 26.75, end: 29.75, cant: 1.5,
+        lines: [
+          { text: "bite that *tattoo*", offsetX: -10 },
+          { text: "on your shoulder", offsetX: 16 },
+        ],
+      },
+      {
+        id: "t11", short: "T11 Strobe", label: "T11: Hard-Cut Tempo Strobe Flip (Beat Grid, Zero Fades)",
+        voice: "a", hero: true, move: "strobe",
+        start: 29.85, end: 31.30, cant: 0,
+        slots: [
+          { at: 0.00, text: "DON'T", scale: 0.98, rot: -4.0 },
+          { at: 0.35, text: "LET", scale: 1.14, rot: 3.5 },
+          { at: 0.70, text: "GO", scale: 0.94, rot: -2.5 },
+          { at: 1.05, text: "NOW", scale: 1.24, rot: 1.5 },
+        ],
+      },
+      {
+        id: "t12", short: "T12 Wash+Anchor", label: "T12: Feathered Ground Wash + Cut-Surviving Duet Anchor",
+        voice: "duet", move: "anchor", enterDir: "bottom", exitDir: "down",
+        start: 31.45, end: 36.25, cant: -3.2,
+        washStart: 31.25, washDur: 0.50,
+        lines: [
+          { text: "no", voice: "b", offsetX: -95 },
+          { text: "WE AIN'T EVER", voice: "a", offsetX: 8 },
+          { text: "GETTING *OLDER*", voice: "a", offsetX: -14 },
+        ],
+      },
+    ];
+
+    const SCENES = [
+      { start: 0.0, top: [22, 32, 48], mid: [48, 66, 86], bot: [16, 22, 30], sun: [255, 196, 132, 0.28], horizon: 0.56 },
+      { start: 4.18, top: [30, 82, 122], mid: [66, 130, 152], bot: [24, 56, 70], sun: [255, 226, 174, 0.36], horizon: 0.48 },
+      { start: 10.45, top: [20, 68, 114], mid: [48, 112, 148], bot: [152, 120, 84], sun: [255, 208, 148, 0.44], horizon: 0.62 },
+      { start: 16.05, top: [36, 44, 72], mid: [138, 92, 76], bot: [32, 26, 34], sun: [255, 176, 108, 0.48], horizon: 0.54 },
+      { start: 21.85, top: [18, 48, 76], mid: [42, 92, 116], bot: [20, 32, 44], sun: [255, 212, 156, 0.32], horizon: 0.46 },
+      { start: 26.75, top: [46, 38, 64], mid: [176, 104, 72], bot: [34, 24, 28], sun: [255, 166, 94, 0.54], horizon: 0.58 },
+      // 4 Rapid Jump Cuts during T12 Cut-Surviving Floating Anchor (31.45 -> 36.25)
+      { start: 31.45, top: [18, 54, 82], mid: [44, 96, 112], bot: [18, 30, 38], sun: [255, 215, 160, 0.30], horizon: 0.44 },
+      { start: 32.65, top: [72, 54, 48], mid: [168, 112, 76], bot: [32, 24, 22], sun: [255, 180, 105, 0.48], horizon: 0.60 },
+      { start: 33.85, top: [14, 34, 54], mid: [28, 72, 98], bot: [12, 26, 36], sun: [190, 225, 255, 0.24], horizon: 0.50 },
+      { start: 35.05, top: [34, 42, 66], mid: [122, 82, 72], bot: [22, 20, 26], sun: [255, 175, 120, 0.38], horizon: 0.54 },
+    ];
+
+    function dirVector(dir, vw, vh) {
+      switch (dir) {
+        case "right": return { x: vw * 0.90, y: 0 };
+        case "left": return { x: -vw * 0.90, y: 0 };
+        case "bottom":
+        case "down": return { x: 0, y: vh * 0.70 };
+        case "up": return { x: 0, y: -vh * 0.70 };
+        case "bottom-right": return { x: vw * 0.72, y: vh * 0.38 };
+        case "top-left": return { x: -vw * 0.72, y: -vh * 0.38 };
+        default: return { x: 0, y: 0 };
+      }
+    }
+
+    // =========================================================================
+    // 3. BUILD DOM + PER-CUE SVG DIRECTIONAL BLUR + JUMP CONTROLS
+    // =========================================================================
+    const defs = document.getElementById("svg-defs");
+    const layer = document.getElementById("lyric-layer");
+    const washLayer = document.getElementById("wash-layer");
+    const badge = document.getElementById("move-badge");
+    const readout = document.getElementById("time-readout");
+    const jumpBar = document.getElementById("jump-bar");
+
+    const cueNodes = new Map();
+    const jumpBtns = [];
+    let inkBoilEnabled = true;
+
+    function buildLinesInto(parent, lines, collectWords) {
+      lines.forEach((line) => {
+        const lineEl = document.createElement("span");
+        lineEl.className = "lyric-line";
+        if (line.voice === "b") lineEl.classList.add("voice-b");
+        if (line.voice === "a") lineEl.classList.add("voice-a");
+        lineEl.style.transform = `translateX(${line.offsetX || 0}px)`;
+        line.text.split(" ").forEach((raw, idx) => {
+          const isEm = raw.startsWith("*") && raw.endsWith("*");
+          const word = isEm ? raw.slice(1, -1) : raw;
+          const span = document.createElement("span");
+          span.className = "lyric-word" + (isEm ? " em" : "");
+          const tilt = (((idx * 37 + word.length * 13) % 7) - 3) * 0.55;
+          const yOff = (((idx * 19 + word.length * 7) % 5) - 2) * 1.5;
+          span.dataset.baseTilt = tilt.toFixed(2);
+          span.dataset.baseY = yOff.toFixed(1);
+          span.dataset.em = isEm ? "1" : "0";
+          span.style.transform = `translateY(${yOff.toFixed(1)}px) rotate(${tilt.toFixed(2)}deg)`;
+          span.textContent = word;
+          lineEl.appendChild(span);
+          if (collectWords) collectWords.push(span);
+        });
+        parent.appendChild(lineEl);
+      });
+    }
+
+    CUES.forEach((cue, i) => {
+      const ns = "http://www.w3.org/2000/svg";
+      const filter = document.createElementNS(ns, "filter");
+      filter.setAttribute("id", `blur-${cue.id}`);
+      filter.setAttribute("x", "-50%");
+      filter.setAttribute("y", "-50%");
+      filter.setAttribute("width", "200%");
+      filter.setAttribute("height", "200%");
+
+      const turb = document.createElementNS(ns, "feTurbulence");
+      turb.setAttribute("type", "fractalNoise");
+      turb.setAttribute("baseFrequency", "0.028");
+      turb.setAttribute("numOctaves", "2");
+      turb.setAttribute("seed", String(i + 1));
+      turb.setAttribute("result", "noise");
+
+      const disp = document.createElementNS(ns, "feDisplacementMap");
+      disp.setAttribute("in", "SourceGraphic");
+      disp.setAttribute("in2", "noise");
+      disp.setAttribute("scale", "1.7");
+      disp.setAttribute("xChannelSelector", "R");
+      disp.setAttribute("yChannelSelector", "G");
+      disp.setAttribute("result", "boiled");
+
+      const blur = document.createElementNS(ns, "feGaussianBlur");
+      blur.setAttribute("in", "boiled");
+      blur.setAttribute("stdDeviation", "0 0");
+
+      filter.appendChild(turb);
+      filter.appendChild(disp);
+      filter.appendChild(blur);
+      defs.appendChild(filter);
+
+      const el = document.createElement("div");
+      const voiceClass = cue.voice === "b" ? "voice-b" : "voice-a";
+      el.className = `lyric-cue ${voiceClass}${cue.hero ? " hero" : ""}`;
+      const words = [];
+
+      if (cue.move === "marquee") {
+        const track = document.createElement("div");
+        track.className = "marquee-track";
+        cue.marqueePrefix.forEach((tok, idx) => {
+          const s = document.createElement("span");
+          s.style.display = "inline-block";
+          s.style.transform = `translateY(${(idx % 2 === 0 ? -1 : 1) * 5}px)`;
+          s.textContent = tok;
+          track.appendChild(s);
+        });
+        const punch = document.createElement("span");
+        punch.style.marginLeft = "0.5em";
+        punch.style.fontSize = "1.18em";
+        punch.textContent = cue.punchline;
+        track.appendChild(punch);
+        el.appendChild(track);
+      } else if (cue.move === "scale-cut" || cue.move === "strobe") {
+        // Populated dynamically on hard-cut beats
+      } else {
+        buildLinesInto(el, cue.lines, words);
+      }
+
+      layer.appendChild(el);
+
+      // Optional 2-frame carry-over ghost for T10
+      let ghostEl = null;
+      if (cue.move === "word-fan") {
+        ghostEl = el.cloneNode(true);
+        ghostEl.style.opacity = "0";
+        layer.appendChild(ghostEl);
+      }
+
+      cueNodes.set(cue.id, {
+        el, ghostEl, blur, turb, disp, words,
+        prevX: null, prevY: null, lastBeatIdx: -1, phase: i * 1.7,
+        history: [],
+      });
+
+      if (!cue.skipJump && cue.short) {
+        const btn = document.createElement("button");
+        btn.textContent = cue.short;
+        btn.dataset.t = String(cue.start);
+        btn.dataset.id = cue.id;
+        btn.addEventListener("click", () => {
+          simTime = cue.start;
+          playing = true;
+          btnPlay.textContent = "Pause";
+        });
+        jumpBar.appendChild(btn);
+        jumpBtns.push({ btn, start: cue.start, end: cue.end, id: cue.id });
+      }
+    });
+
+    // =========================================================================
+    // 4. ATMOSPHERIC BACKDROP CANVAS
+    // =========================================================================
+    const canvas = document.getElementById("backdrop-canvas");
+    const ctx = canvas.getContext("2d");
+    function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function drawBackdrop(t) {
+      const w = canvas.width, h = canvas.height;
+      let sc = SCENES[0];
+      for (const s of SCENES) { if (t >= s.start) sc = s; }
+
+      const camX = Math.sin(t * 0.55) * 18;
+      const camY = Math.cos(t * 0.42) * 10;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, `rgb(${sc.top.join(",")})`);
+      grad.addColorStop(sc.horizon, `rgb(${sc.mid.join(",")})`);
+      grad.addColorStop(1, `rgb(${sc.bot.join(",")})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      const sx = w * 0.62 + camX * 1.4;
+      const sy = h * (sc.horizon - 0.06) + camY;
+      const flare = ctx.createRadialGradient(sx, sy, 8, sx, sy, w * 0.52);
+      flare.addColorStop(0, `rgba(${sc.sun[0]},${sc.sun[1]},${sc.sun[2]},${sc.sun[3]})`);
+      flare.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = flare;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(8, 12, 18, 0.24)";
+      ctx.beginPath();
+      const baseH = h * sc.horizon + camY;
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 28) {
+        const y = baseH + Math.sin((x + t * 48) * 0.0055) * 14 + Math.cos((x - t * 22) * 0.011) * 6;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.78);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.42)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // =========================================================================
+    // 5. PER-FRAME MOTION ENGINE (ALL 12 TRANSITIONS)
+    // =========================================================================
+    const BASE_SHADOW = "0 2px 20px rgba(0, 0, 0, 0.32), 0 0 42px rgba(0, 0, 0, 0.16)";
+
+    function evaluateCue(cue, node, t, vw, vh) {
+      if (t < cue.start || t > cue.end) return { visible: false };
+
+      const dur = cue.end - cue.start;
+      const local = t - cue.start;
+      const floatX = Math.sin(t * 1.15 + node.phase) * 5.5;
+      const floatY = Math.cos(t * 0.90 + node.phase) * 7.2;
+      const floatRot = Math.sin(t * 0.75 + node.phase) * 0.85;
+      const holdP = clamp01(local / dur);
+
+      let x = 0, y = 0, scale = 1 + holdP * 0.048, rot = (cue.cant || 0) + floatRot;
+      let opacity = 0.95, extraIsoBlur = 0, clipPath = "none", textShadow = BASE_SHADOW;
+
+      if (cue.move === "slam") {
+        // T1: Oversized Camera-Drop Slam (2.65x -> 1.0x on snapSettle) + 5f RGB Split
+        const entryDur = 0.36, exitDur = 0.22, exitStart = dur - exitDur;
+        if (local < entryDur) {
+          const p = clamp01(local / entryDur);
+          const e = EASE.snapSettle(p);
+          scale = 2.65 - e * 1.65;
+          opacity = clamp01(p / 0.22) * 0.96;
+          extraIsoBlur = (1 - e) * 14;
+          const rgbAmt = Math.max(0, 1 - local / 0.20);
+          if (rgbAmt > 0.02) {
+            const dx = (rgbAmt * 12).toFixed(1), dy = (rgbAmt * 4).toFixed(1);
+            textShadow = `${-dx}px 0 rgba(70,235,255,${(rgbAmt * 0.75).toFixed(2)}), ${dx}px ${-dy}px rgba(255,175,70,${(rgbAmt * 0.75).toFixed(2)}), ${BASE_SHADOW}`;
+          }
+        } else if (local < exitStart) {
+          scale = 1.0 + ((local - entryDur) / (exitStart - entryDur)) * 0.06;
+        } else {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const v = dirVector(cue.exitDir || "left", vw, vh);
+          x = v.x * EASE.accelExit(ep);
+          y = v.y * EASE.accelExit(ep);
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.96;
+        }
+      } else if (cue.move === "marquee") {
+        // T4: Vocal-Run Ribbon Marquee (cruise) -> snapSettle Hard Brake -> crashOut
+        const brakeTime = dur * 0.62, exitDur = 0.22, exitStart = dur - exitDur;
+        if (local < brakeTime) {
+          const p = clamp01(local / brakeTime);
+          x = (1 - (0.82 * p + 0.18 * EASE.glide(p))) * (vw * 0.92) - vw * 0.20;
+          opacity = clamp01(local / 0.14) * 0.95;
+        } else if (local < exitStart) {
+          const sp = clamp01((local - brakeTime) / 0.24);
+          x = -vw * 0.20 - EASE.snapSettle(sp) * (vw * 0.08) - (local - brakeTime) * 10;
+          scale = 1.02 + sp * 0.06;
+        } else {
+          const ep = clamp01((local - exitStart) / exitDur);
+          x = -vw * 0.28 - EASE.crashOut(ep) * (vw * 0.98);
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.95;
+        }
+      } else if (cue.move === "blur-cascade") {
+        // T6: Blur-Focus Word Cascade (4f/word back-to-back on glide)
+        const exitDur = 0.22, exitStart = dur - exitDur;
+        x = -local * 10;
+        node.words.forEach((wEl, idx) => {
+          const wStart = idx * 0.14;
+          const wp = clamp01((local - wStart) / 0.28);
+          const e = EASE.glide(wp);
+          const baseY = parseFloat(wEl.dataset.baseY || "0");
+          const baseTilt = parseFloat(wEl.dataset.baseTilt || "0");
+          const wb = (1 - e) * 14;
+          wEl.style.opacity = clamp01(wp / 0.65).toFixed(3);
+          wEl.style.filter = wb > 0.4 ? `blur(${wb.toFixed(1)}px)` : "none";
+          wEl.style.transform = `translateY(${(baseY + (1 - e) * 18).toFixed(1)}px) rotate(${baseTilt}deg)`;
+        });
+        if (local >= exitStart) {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const v = dirVector(cue.exitDir || "left", vw, vh);
+          x += v.x * EASE.accelExit(ep);
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.95;
+        }
+      } else if (cue.move === "clip-wipe-out") {
+        // T7a: Mid-Glyph Clip-Edge Erase (accelExit)
+        const entryDur = 0.24, wipeDur = 0.34, wipeStart = dur - wipeDur;
+        if (local < entryDur) {
+          const e = EASE.softLand(clamp01(local / entryDur));
+          y = (1 - e) * 28;
+          opacity = clamp01(local / 0.14) * 0.95;
+        }
+        x = -local * 14;
+        if (local >= wipeStart) {
+          const wp = clamp01((local - wipeStart) / wipeDur);
+          const cutPct = (EASE.accelExit(wp) * 102).toFixed(1);
+          clipPath = `inset(0 0 0 ${cutPct}%)`;
+          x -= EASE.accelExit(wp) * 65;
+        }
+      } else if (cue.move === "clip-wipe-in") {
+        // T7b: Mid-Glyph Clip-Edge Reveal (softLand) leading 100ms behind erase
+        const revealDur = 0.36, exitDur = 0.22, exitStart = dur - exitDur;
+        x = -local * 10;
+        if (local < revealDur) {
+          const rp = clamp01(local / revealDur);
+          const hideRight = ((1 - EASE.softLand(rp)) * 102).toFixed(1);
+          clipPath = `inset(0 ${hideRight}% 0 0)`;
+        } else if (local >= exitStart) {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const cutPct = (EASE.accelExit(ep) * 102).toFixed(1);
+          clipPath = `inset(0 0 0 ${cutPct}%)`;
+          x -= EASE.accelExit(ep) * 55;
+        }
+      } else if (cue.move === "blur-cut-out") {
+        // T8a: Shrink & ramp blur 0 -> 20px into hard cut (gentleIn + crashOut)
+        const entryDur = 0.22, cutRamp = 0.32, rampStart = dur - cutRamp;
+        if (local < entryDur) {
+          const e = EASE.whip(clamp01(local / entryDur));
+          x = (1 - e) * (vw * 0.55);
+          opacity = clamp01(local / 0.10) * 0.95;
+        } else if (local >= rampStart) {
+          const rp = clamp01((local - rampStart) / cutRamp);
+          scale = 1.0 - EASE.crashOut(rp) * 0.42;
+          extraIsoBlur = EASE.gentleIn(rp) * 20;
+          opacity = 0.95 - rp * 0.35;
+        }
+      } else if (cue.move === "blur-cut-in") {
+        // T8b: Enters at 1.52x + 30px blur -> resolves crisp on glide
+        const resolveDur = 0.34, exitDur = 0.22, exitStart = dur - exitDur;
+        if (local < resolveDur) {
+          const e = EASE.glide(clamp01(local / resolveDur));
+          scale = 1.52 - e * 0.52;
+          extraIsoBlur = (1 - e) * 30;
+          opacity = 0.72 + e * 0.24;
+        } else if (local >= exitStart) {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const v = dirVector(cue.exitDir || "left", vw, vh);
+          x = v.x * EASE.accelExit(ep);
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.95;
+        }
+      } else if (cue.move === "scale-cut") {
+        // T9: One-frame hard Scale Edit Cut + Copy Jump (no zoom tween!)
+        let bIdx = 0;
+        for (let i = 0; i < cue.beats.length; i++) {
+          if (local >= cue.beats[i].at) bIdx = i;
+        }
+        const beat = cue.beats[bIdx];
+        if (node.lastBeatIdx !== bIdx) {
+          node.lastBeatIdx = bIdx;
+          node.el.innerHTML = "";
+          buildLinesInto(node.el, beat.lines, null);
+        }
+        const beatLocal = local - beat.at;
+        scale = beat.scale + beatLocal * 0.04;
+        rot = beat.rot + floatRot * 0.5;
+        x = -beatLocal * 14;
+      } else if (cue.move === "word-fan") {
+        // T10: Word-Fan Stagger + One Late popOver (1.08 @ t=0.72) + 2f Carry-Over Ghost
+        const exitDur = 0.24, exitStart = dur - exitDur;
+        const unevenDelays = [0, 0.08, 0.14, 0.22, 0.29, 0.36];
+        node.words.forEach((wEl, idx) => {
+          const d = unevenDelays[idx] ?? idx * 0.07;
+          const isEm = wEl.dataset.em === "1";
+          const wDur = isEm ? 0.48 : 0.34;
+          const wp = clamp01((local - d) / wDur);
+          const e = isEm ? EASE.popOver(wp) : EASE.softLand(wp);
+          const fanOffset = Math.max(18, 48 - idx * 6);
+          const baseY = parseFloat(wEl.dataset.baseY || "0");
+          const baseTilt = parseFloat(wEl.dataset.baseTilt || "0");
+          const wScale = isEm ? (0.82 + e * 0.18) : 1;
+          wEl.style.opacity = clamp01(wp / 0.35).toFixed(3);
+          wEl.style.filter = "none";
+          wEl.style.transform =
+            `translateY(${(baseY + (1 - e) * fanOffset).toFixed(1)}px) ` +
+            `rotate(${baseTilt}deg) scale(${wScale.toFixed(3)})`;
+        });
+        if (local >= exitStart) {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const v = dirVector(cue.exitDir || "up", vw, vh);
+          y = v.y * EASE.accelExit(ep);
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.95;
+        }
+      } else if (cue.move === "strobe") {
+        // T11: Hard-Cut Tempo Strobe Flip (1-frame switches on beat grid, zero fades!)
+        let sIdx = 0;
+        for (let i = 0; i < cue.slots.length; i++) {
+          if (local >= cue.slots[i].at) sIdx = i;
+        }
+        const slot = cue.slots[sIdx];
+        if (node.lastBeatIdx !== sIdx) {
+          node.lastBeatIdx = sIdx;
+          node.el.textContent = slot.text;
+        }
+        const sLocal = local - slot.at;
+        scale = slot.scale + sLocal * 0.08;
+        rot = slot.rot;
+        x = (sIdx % 2 === 0 ? -1 : 1) * sLocal * 18;
+        y = 0;
+        opacity = 0.97;
+      } else {
+        // T2 (Whip X), T3 (Diagonal), T5 (Vertical), T12 (Cut-Surviving Anchor)
+        const entryDur = cue.move === "anchor" ? 0.30 : 0.25;
+        const exitDur = 0.22;
+        const exitStart = dur - exitDur;
+        const inVec = dirVector(cue.enterDir || "right", vw, vh);
+        const outVec = dirVector(cue.exitDir || "left", vw, vh);
+
+        const driftSignX = outVec.x !== 0 ? Math.sign(outVec.x) : -Math.sign(inVec.x);
+        const driftSignY = outVec.y !== 0 ? Math.sign(outVec.y) : -Math.sign(inVec.y);
+        const driftX = driftSignX * local * 12;
+        const driftY = driftSignY * local * 9;
+
+        const entryEase = cue.enterDir === "bottom" ? EASE.softLand : EASE.whip;
+        const exitEase = cue.move === "anchor" ? EASE.crashOut : EASE.accelExit;
+
+        if (local < entryDur) {
+          const e = entryEase(clamp01(local / entryDur));
+          x = inVec.x * (1 - e) + driftX;
+          y = inVec.y * (1 - e) + driftY;
+          opacity = clamp01(local / (entryDur * 0.35)) * 0.95;
+        } else if (local < exitStart) {
+          x = driftX;
+          y = driftY;
+          // Beat-synced subtle scale breath during T12 anchor over jump cuts
+          if (cue.move === "anchor") {
+            const beatPulse = Math.pow(Math.max(0, 1 - ((local % 0.60) / 0.22)), 2) * 0.035;
+            scale += beatPulse;
+          }
+        } else {
+          const ep = clamp01((local - exitStart) / exitDur);
+          const e = exitEase(ep);
+          x = driftX + outVec.x * e;
+          y = driftY + outVec.y * e;
+          opacity = (1 - clamp01((ep - 0.55) / 0.45)) * 0.95;
+        }
+      }
+
+      return {
+        visible: true,
+        x: x + (cue.move === "strobe" ? 0 : floatX),
+        y: y + (cue.move === "strobe" ? 0 : floatY),
+        rot, scale, opacity, extraIsoBlur, clipPath, textShadow,
+      };
+    }
+
+    // Playback loop
+    let playing = true;
+    let simTime = 0;
+    let lastTs = performance.now();
+    let lastBoilStep = -1;
+
+    const controlsEl = document.getElementById("controls");
+    const showUiBtn = document.getElementById("show-ui-btn");
+    const btnHide = document.getElementById("btn-hide");
+
+    if (new URLSearchParams(window.location.search).get("clean") === "1") {
+      controlsEl.classList.add("hidden");
+      document.body.classList.add("clean-mode");
+    }
+
+    btnHide.addEventListener("click", () => {
+      controlsEl.classList.add("hidden");
+      document.body.classList.add("clean-mode");
+    });
+    showUiBtn.addEventListener("click", () => {
+      controlsEl.classList.remove("hidden");
+      document.body.classList.remove("clean-mode");
+    });
+
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      if (playing) simTime = (simTime + dt) % TOTAL_DURATION;
+
+      const vw = window.innerWidth, vh = window.innerHeight;
+      drawBackdrop(simTime);
+
+      // T12 Feathered Ground Wash (rises softly at 31.25s -> 31.75s)
+      const washCue = CUES[CUES.length - 1];
+      const washLocal = simTime - washCue.washStart;
+      if (washLocal >= 0 && washLocal <= washCue.washDur + 0.35) {
+        const riseP = clamp01(washLocal / washCue.washDur);
+        const fadeP = clamp01((washLocal - washCue.washDur) / 0.35);
+        washLayer.style.opacity = ((1 - fadeP) * EASE.softInOut(riseP)).toFixed(3);
+        washLayer.style.transform = `translateY(${((1 - EASE.softLand(riseP)) * 45).toFixed(1)}%)`;
+      } else {
+        washLayer.style.opacity = "0";
+      }
+
+      const boilStep = Math.floor(simTime * 5);
+      const stepBoilNow = boilStep !== lastBoilStep;
+      if (stepBoilNow) lastBoilStep = boilStep;
+
+      let activeLabel = "Breath Gap (Clean Footage)";
+      let activeId = null;
+
+      for (const cue of CUES) {
+        const node = cueNodes.get(cue.id);
+        const st = evaluateCue(cue, node, simTime, vw, vh);
+
+        if (!st.visible) {
+          node.el.style.opacity = "0";
+          node.el.style.filter = "none";
+          node.el.style.clipPath = "none";
+          if (node.ghostEl) node.ghostEl.style.opacity = "0";
+          node.prevX = null;
+          node.prevY = null;
+          node.lastBeatIdx = -1;
+          node.history.length = 0;
+          continue;
+        }
+
+        activeLabel = cue.label;
+        activeId = cue.id.replace(/[ab]$/, "a");
+
+        const scaleDt = dt > 0 ? (1 / 30) / dt : 1;
+        const vx = node.prevX === null ? 0 : (st.x - node.prevX) * scaleDt;
+        const vy = node.prevY === null ? 0 : (st.y - node.prevY) * scaleDt;
+        node.prevX = st.x;
+        node.prevY = st.y;
+
+        let blurX = Math.min(30, Math.abs(vx) * 0.38) + st.extraIsoBlur;
+        let blurY = Math.min(30, Math.abs(vy) * 0.38) + st.extraIsoBlur;
+        if (blurX < 0.7) blurX = 0;
+        if (blurY < 0.7) blurY = 0;
+
+        if (stepBoilNow) node.turb.setAttribute("seed", String((boilStep % 12) + 1));
+        node.disp.setAttribute("scale", inkBoilEnabled && cue.move !== "strobe" ? "1.7" : "0");
+        node.blur.setAttribute("stdDeviation", `${blurX.toFixed(1)} ${blurY.toFixed(1)}`);
+
+        const useFilter = (inkBoilEnabled && cue.move !== "strobe") || blurX > 0 || blurY > 0;
+        const tf =
+          `translate(-50%, -50%) translate3d(${st.x.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) ` +
+          `rotate(${st.rot.toFixed(2)}deg) scale(${st.scale.toFixed(4)})`;
+
+        node.el.style.filter = useFilter ? `url(#blur-${cue.id})` : "none";
+        node.el.style.opacity = st.opacity.toFixed(3);
+        node.el.style.clipPath = st.clipPath;
+        node.el.style.textShadow = st.textShadow;
+        node.el.style.transform = tf;
+
+        // 2-frame carry-over ghost for T10 during exit
+        if (node.ghostEl) {
+          node.history.push({ tf, op: st.opacity });
+          if (node.history.length > 4) node.history.shift();
+          const local = simTime - cue.start;
+          const inExit = local > (cue.end - cue.start) - 0.28;
+          if (inExit && node.history.length >= 3) {
+            const g = node.history[0];
+            node.ghostEl.style.transform = g.tf;
+            node.ghostEl.style.opacity = (g.op * 0.24).toFixed(3);
+            node.ghostEl.style.filter = "blur(4px)";
+          } else {
+            node.ghostEl.style.opacity = "0";
+          }
+        }
+      }
+
+      jumpBtns.forEach((jb) => {
+        jb.btn.classList.toggle("active", jb.id === activeId);
+      });
+
+      badge.textContent = activeLabel;
+      readout.textContent = `${simTime.toFixed(1)}s / ${TOTAL_DURATION.toFixed(1)}s`;
+      requestAnimationFrame(tick);
+    }
+
+    const btnPlay = document.getElementById("btn-play");
+    btnPlay.addEventListener("click", () => {
+      playing = !playing;
+      btnPlay.textContent = playing ? "Pause" : "Play";
+    });
+    document.getElementById("btn-restart").addEventListener("click", () => {
+      simTime = 0;
+      playing = true;
+      btnPlay.textContent = "Pause";
+    });
+    const btnBoil = document.getElementById("btn-boil");
+    btnBoil.addEventListener("click", () => {
+      inkBoilEnabled = !inkBoilEnabled;
+      btnBoil.textContent = `Ink Boil: ${inkBoilEnabled ? "ON" : "OFF"}`;
+    });
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

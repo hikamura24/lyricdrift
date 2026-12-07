@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="lyricdrift — Floating, Drifting &amp; Whip-Sliding Handwritten Kinetic Lyrics by Raze24">
+  <defs>
+    <!-- Cinematic dusk coastal gradient -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d1726" />
+      <stop offset="48%" stop-color="#1e3c58" />
+      <stop offset="76%" stop-color="#6b514a" />
+      <stop offset="100%" stop-color="#11151d" />
+    </linearGradient>
+
+    <!-- Warm sunset flare -->
+    <radialGradient id="sun" cx="68%" cy="56%" r="48%">
+      <stop offset="0%" stop-color="#ffb870" stop-opacity="0.52" />
+      <stop offset="38%" stop-color="#e07a47" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0d1726" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Vignette -->
+    <radialGradient id="vig" cx="50%" cy="50%" r="68%">
+      <stop offset="45%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55" />
+    </radialGradient>
+
+    <!-- Horizontal directional whip blur for trailing ghost -->
+    <filter id="whip-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="14 0.8" />
+    </filter>
+
+    <!-- Soft ambient ink lift -->
+    <filter id="ink-glow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="12" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+
+    <!-- Rounded card frame -->
+    <clipPath id="frame">
+      <rect x="0" y="0" width="1200" height="440" rx="18" ry="18" />
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- Background atmosphere -->
+    <rect width="1200" height="440" fill="url(#sky)" />
+    <rect width="1200" height="440" fill="url(#sun)" />
+
+    <!-- Horizon coastal ridge & ocean wave silhouettes -->
+    <path d="M0,265 Q190,235 380,258 T760,248 T1200,262 L1200,440 L0,440 Z" fill="#0d1520" opacity="0.42" />
+    <path d="M0,305 Q240,286 520,304 T1020,295 T1200,308 L1200,440 L0,440 Z" fill="#090e16" opacity="0.55" />
+
+    <!-- Motion-analysis vector guides (motionmaxxing craft) -->
+    <g stroke="#7dd3fc" stroke-opacity="0.22" stroke-width="1" fill="none">
+      <line x1="88" y1="84" x2="1112" y2="84" stroke-dasharray="4 6" />
+      <line x1="88" y1="356" x2="1112" y2="356" stroke-dasharray="4 6" />
+      <!-- Whip velocity vector arrow -->
+      <path d="M120,238 C230,222 290,218 355,216" stroke="#ff9f5a" stroke-opacity="0.55" stroke-width="1.6" />
+      <polygon points="359,216 347,211 349,221" fill="#ff9f5a" fill-opacity="0.65" />
+      <!-- Measured snapSettle mini curve badge on right (clean vertical padding) -->
+      <rect x="916" y="102" width="182" height="82" rx="10" fill="#0a1019" fill-opacity="0.62" stroke="#ffffff" stroke-opacity="0.16" />
+      <path d="M932,163 C942,130 976,129 1082,129" stroke="#ff7a45" stroke-width="2.2" stroke-opacity="0.95" />
+      <circle cx="953" cy="134" r="3.2" fill="#ff7a45" />
+    </g>
+    <text x="932" y="118" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" letter-spacing="0.05em">snapSettle · 12 eases</text>
+    <text x="932" y="176" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" opacity="0.82">blur: stdDev(vx, vy)</text>
+
+    <!-- Blurred trailing whip ghost behind main title -->
+    <g transform="translate(555, 224) rotate(-3.5)" opacity="0.28" filter="url(#whip-blur)">
+      <text text-anchor="middle" fill="#ffffff" font-family="'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive" font-size="94" font-weight="700" letter-spacing="0.04em">lyricdrift</text>
+    </g>
+
+    <!-- Subtle RGB chromatic split accents (T1 Slam signature) -->
+    <g transform="translate(596, 222) rotate(-3.5)" opacity="0.45">
+      <text text-anchor="middle" fill="#46ebff" font-family="'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive" font-size="94" font-weight="700" letter-spacing="0.04em">lyricdrift</text>
+    </g>
+    <g transform="translate(604, 220) rotate(-3.5)" opacity="0.45">
+      <text text-anchor="middle" fill="#ffaf46" font-family="'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive" font-size="94" font-weight="700" letter-spacing="0.04em">lyricdrift</text>
+    </g>
+
+    <!-- Voice B script lead-in -->
+    <g transform="translate(410, 144) rotate(-5)" filter="url(#ink-glow)">
+      <text text-anchor="middle" fill="#fde6c8" opacity="0.92" font-family="'Segoe Script', 'Snell Roundhand', 'Brush Script MT', cursive" font-size="34" font-weight="600">floating ink ·</text>
+    </g>
+
+    <!-- Hero Handwritten Wordmark -->
+    <g transform="translate(600, 222) rotate(-3.5)" filter="url(#ink-glow)">
+      <text text-anchor="middle" fill="#faf9f5" font-family="'Segoe Print', 'Bradley Hand', 'Marker Felt', cursive" font-size="94" font-weight="700" letter-spacing="0.04em">lyricdrift</text>
+    </g>
+
+    <!-- Subtitle -->
+    <text x="600" y="294" text-anchor="middle" fill="#f1f5f9" opacity="0.92" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="500" letter-spacing="0.02em">
+      Floating, Drifting &amp; Whip-Sliding Handwritten Kinetic Lyrics · Closer × motionmaxxing
+    </text>
+
+    <!-- Centered bottom pill tags (total width 728px, centered from x=236 to x=964) -->
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#e2e8f0">
+      <rect x="236" y="318" width="136" height="28" rx="14" fill="#0a1019" fill-opacity="0.64" stroke="#ffffff" stroke-opacity="0.18" />
+      <text x="304" y="336" text-anchor="middle">12 Transitions</text>
+
+      <rect x="384" y="318" width="152" height="28" rx="14" fill="#0a1019" fill-opacity="0.64" stroke="#ffffff" stroke-opacity="0.18" />
+      <text x="460" y="336" text-anchor="middle">12 Measured Eases</text>
+
+      <rect x="548" y="318" width="224" height="28" rx="14" fill="#0a1019" fill-opacity="0.64" stroke="#ffffff" stroke-opacity="0.18" />
+      <text x="660" y="336" text-anchor="middle">Remotion · Antigravity</text>
+
+      <rect x="784" y="318" width="180" height="28" rx="14" fill="#ff7a45" fill-opacity="0.22" stroke="#ff9f5a" stroke-opacity="0.58" />
+      <text x="874" y="336" text-anchor="middle" fill="#ffd8b5">Agent Skill · Raze24</text>
+    </g>
+
+    <!-- Vignette -->
+    <rect width="1200" height="440" fill="url(#vig)" />
+  </g>
+</svg>

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 260" width="1120" height="260" role="img" aria-label="lyricdrift 3-Phase Momentum Envelope and Measured Eases">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0d1117" />
+      <stop offset="100%" stop-color="#131b26" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#f43f5e" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1120" height="260" rx="14" fill="url(#bg)" stroke="#30363d" stroke-width="1.2" />
+
+  <!-- Left panel: 3-Phase Momentum Envelope -->
+  <text x="32" y="36" fill="#f0f6fc" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">
+    Three-Phase Momentum Envelope (No Dead Frames)
+  </text>
+  <text x="32" y="54" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">
+    Decelerating Whip Entry  →  Buoyant Live Drift (cruise + float)  →  Accelerating Exit
+  </text>
+
+  <!-- Axes -->
+  <line x1="36" y1="214" x2="536" y2="214" stroke="#30363d" stroke-width="1" />
+  <line x1="168" y1="78" x2="168" y2="214" stroke="#38bdf8" stroke-opacity="0.3" stroke-dasharray="4 4" />
+  <line x1="408" y1="78" x2="408" y2="214" stroke="#f43f5e" stroke-opacity="0.3" stroke-dasharray="4 4" />
+
+  <!-- Position / Velocity Curve -->
+  <path d="M36,204 C62,126 112,118 168,116 L408,104 C462,102 504,90 532,76" fill="none" stroke="url(#accent)" stroke-width="3.2" stroke-linecap="round" />
+
+  <!-- Phase labels -->
+  <text x="102" y="236" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, monospace" font-size="11">1. WHIP / snapSettle</text>
+  <text x="288" y="236" text-anchor="middle" fill="#fb923c" font-family="ui-monospace, monospace" font-size="11">2. BUOYANT DRIFT (never 0 px/s)</text>
+  <text x="472" y="236" text-anchor="middle" fill="#f43f5e" font-family="ui-monospace, monospace" font-size="11">3. accelExit</text>
+
+  <!-- Blur intensity callouts -->
+  <rect x="44" y="84" width="114" height="22" rx="6" fill="#38bdf8" fill-opacity="0.14" />
+  <text x="101" y="99" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="10">Blur: HIGH → 0</text>
+  <rect x="234" y="132" width="108" height="22" rx="6" fill="#fb923c" fill-opacity="0.14" />
+  <text x="288" y="147" text-anchor="middle" fill="#fdba74" font-family="ui-monospace, monospace" font-size="10">Sharp + 5fps Boil</text>
+  <rect x="416" y="132" width="112" height="22" rx="6" fill="#f43f5e" fill-opacity="0.14" />
+  <text x="472" y="147" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="10">Blur: 0 → HIGH</text>
+
+  <!-- Divider -->
+  <line x1="568" y1="24" x2="568" y2="236" stroke="#30363d" stroke-width="1" />
+
+  <!-- Right panel: 6 Key Measured Curves -->
+  <text x="596" y="36" fill="#f0f6fc" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="600">
+    Key Measured Eases (from motionmaxxing)
+  </text>
+  <text x="596" y="54" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">
+    Mathematically fitted to 53 professional motion films
+  </text>
+
+  <!-- 6 mini curve cards (3x2) -->
+  <g font-family="ui-monospace, monospace" font-size="10.5">
+    <!-- snapSettle -->
+    <rect x="596" y="72" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M610,126 C616,90 648,88 738,88" fill="none" stroke="#ff7a45" stroke-width="2.2" />
+    <text x="610" y="138" fill="#e6edf3">snapSettle</text>
+
+    <!-- softLand -->
+    <rect x="766" y="72" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M780,126 C798,94 842,88 908,88" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+    <text x="780" y="138" fill="#e6edf3">softLand</text>
+
+    <!-- whip -->
+    <rect x="936" y="72" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M950,126 C974,98 1022,88 1078,88" fill="none" stroke="#a78bfa" stroke-width="2.2" />
+    <text x="950" y="138" fill="#e6edf3">whip</text>
+
+    <!-- popOver -->
+    <rect x="596" y="158" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M610,212 C645,172 688,164 704,167 C718,170 726,174 738,174" fill="none" stroke="#34d399" stroke-width="2.2" />
+    <text x="610" y="224" fill="#e6edf3">popOver (1.08)</text>
+
+    <!-- accelExit -->
+    <rect x="766" y="158" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M780,212 C846,212 888,200 908,174" fill="none" stroke="#f43f5e" stroke-width="2.2" />
+    <text x="780" y="224" fill="#e6edf3">accelExit</text>
+
+    <!-- crashOut -->
+    <rect x="936" y="158" width="156" height="72" rx="8" fill="#161b22" stroke="#30363d" />
+    <path d="M950,212 C1032,212 1064,206 1078,174" fill="none" stroke="#fbbf24" stroke-width="2.2" />
+    <text x="950" y="224" fill="#e6edf3">crashOut</text>
+  </g>
+</svg>
